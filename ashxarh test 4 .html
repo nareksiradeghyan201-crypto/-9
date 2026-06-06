@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Աշխարհագրության Թեստ 4</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-active: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #9b51e0;
+            --correct-green: #2ecc71;
+            --wrong-red: #e74c3c;
+            --skip-yellow: #f1c40f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #2e1065, #3b0764, #0369a1, #090d16);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .test-navigation {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .nav-link {
+            pointer-events: auto;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-link:hover {
+            background: var(--glass-active);
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            color: var(--accent-cyan);
+        }
+
+        .quiz-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 750px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            margin-top: 60px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--accent-cyan), #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 35px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transition: width 0.4s ease;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .map-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent-cyan);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            color: var(--text-color);
+            text-align: left;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--glass-active);
+            border-color: var(--accent-cyan);
+            transform: scale(1.015);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .option-btn.correct {
+            background: rgba(46, 204, 113, 0.2) !important;
+            border-color: var(--correct-green) !important;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .option-btn.wrong {
+            background: rgba(231, 76, 60, 0.2) !important;
+            border-color: var(--wrong-red) !important;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .submit-text-btn {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+            border: none;
+            border-radius: 14px;
+            padding: 16px 30px;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            display: none;
+            border: 1px solid transparent;
+        }
+
+        .feedback-box.correct { display: block; background: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.3); color: #2ecc71; }
+        .feedback-box.wrong { display: block; background: rgba(231, 76, 60, 0.1); border-color: rgba(231, 76, 60, 0.3); color: #ff6b6b; }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .control-btn {
+            padding: 12px 28px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            border: 1px solid var(--glass-border);
+        }
+
+        .skip-btn {
+            background: rgba(241, 196, 15, 0.15);
+            border-color: rgba(241, 196, 15, 0.3);
+            color: var(--skip-yellow);
+        }
+
+        .skip-btn:hover {
+            background: var(--skip-yellow);
+            color: #000;
+        }
+
+        .next-btn {
+            background: rgba(255, 255, 255, 0.15);
+            display: none;
+            margin-left: auto;
+        }
+
+        .next-btn:hover {
+            background: white;
+            color: #1c2541;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center; align-items: center;
+            padding: 20px; backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: #1e272e; padding: 20px; border-radius: 16px;
+            width: 100%; max-width: 600px; max-height: 90%; position: relative; text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-content svg { max-width: 100%; max-height: 65vh; height: auto; }
+        .close-modal { position: absolute; top: 15px; right: 20px; color: #fff; font-size: 30px; cursor: pointer; }
+
+        .results-screen { display: none; }
+        .score-circle {
+            width: 130px; height: 130px; border-radius: 50%;
+            border: 4px solid var(--accent-cyan); margin: 0 auto 25px auto;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(255, 255, 255, 0.05); box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+        .score-num { font-size: 2.5rem; font-weight: bold; color: var(--accent-cyan); }
+
+        .restart-btn {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            color: white; border: none; padding: 14px 32px; font-size: 1.05rem;
+            font-weight: bold; border-radius: 14px; cursor: pointer; margin-top: 35px;
+            transition: 0.3s; width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="test-navigation">
+        <a href="ashxarh test 3.html" class="nav-link">&larr; Նախորդ Թեստ (3)</a>
+        <a href="test5.html" class="nav-link">Հաջորդ Թեստ (5) &rarr;</a>
+    </div>
+
+    <div class="quiz-container">
+        <h1 id="mainTitle">Աշխարհագրություն</h1>
+        <div class="subtitle" id="mainSubtitle">Թեստ 4 (33 հարց)</div>
+
+        <div class="progress-container" id="progCont">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div id="quiz-body"></div>
+
+        <div class="controls" id="controlsCont">
+            <button class="control-btn skip-btn" id="skipBtn" onclick="skipQuestion()">Բաց Թողնել</button>
+            <button class="control-btn next-btn" id="nextBtn" onclick="nextQuestion()">Հաջորդը &rarr;</button>
+        </div>
+
+        <div class="results-screen" id="resultsScreen">
+            <h2 style="text-align:center;">Թեստն ավարտվեց:</h2>
+            <div class="score-circle" style="margin-top:35px;">
+                <div class="score-num" id="finalScore">0</div>
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.5);">33-ից</div>
+            </div>
+            <p id="performanceFeedback" style="text-align:center; font-size: 1.1rem; font-weight: 500; margin-bottom: 10px;"></p>
+            <button class="restart-btn" onclick="restartQuiz()">Փորձել կրկին</button>
+        </div>
+    </div>
+
+    <div class="modal" id="mapModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeMap()">&times;</span>
+            <h3 id="modalTitle" style="margin-bottom: 15px; color: #fff;"></h3>
+            <div id="mapSvgContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const mapsData = {
+            map1: {
+                title: "Մերձավոր Արևելք և Հարակից Տարածքներ (Քարտեզ 1)",
+                svg: `<svg viewBox="0 0 500 400" width="100%">
+                    <rect width="500" height="400" fill="#1e293b" rx="10"/>
+                    <path d="M40,320 C60,260 120,240 140,240 C170,240 200,280 210,340 C230,320 270,250 250,210 C240,190 200,180 190,150 C180,120 230,110 270,120 C320,130 350,90 390,110 C420,130 450,200 420,250 C380,300 340,330 310,360 Z" fill="#334155" stroke="#fff" stroke-width="1.2"/>
+                    <circle cx="280" cy="140" r="5" fill="#ef4444"/>
+                    <text x="275" y="130" fill="#fff" font-size="12" font-weight="bold">Բ</text>
+                    <circle cx="340" cy="160" r="5" fill="#00f2fe"/>
+                    <text x="335" y="150" fill="#fff" font-size="12" font-weight="bold">Գ</text>
+                    <circle cx="230" cy="180" r="5" fill="#2ecc71"/>
+                    <text x="225" y="172" fill="#fff" font-size="12" font-weight="bold">Դ</text>
+                </svg>`
+            },
+            map2: {
+                title: "Հայաստանի Հանրապետության ուրվագծային քարտեզ (Քարտեզ 2)",
+                svg: `<svg viewBox="0 0 450 350" width="100%">
+                    <rect width="450" height="350" fill="#1e293b" rx="10"/>
+                    <path d="M100,60 C150,50 180,70 210,60 C240,50 260,80 290,90 C320,100 310,130 340,150 C370,170 340,210 380,240 C410,260 400,290 390,320 C360,310 350,260 330,250 C310,240 280,230 250,200 C230,180 200,210 160,190 C120,170 140,140 110,120 C80,100 90,80 100,60 Z" fill="#334155" stroke="#fff" stroke-width="1.2"/>
+                    <path d="M140,90 Q170,110 210,125" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                    <text x="180" y="100" fill="#38bdf8" font-size="12" font-weight="bold">Բ</text>
+                    <path d="M150,115 Q155,108 165,112 Q170,120 155,122 Z" fill="#0284c7" stroke="#38bdf8"/>
+                    <text x="162" y="135" fill="#fff" font-size="12" font-weight="bold">Գ</text>
+                    <text x="260" y="145" fill="#a29bfe" font-size="14" font-weight="bold">Ը</text>
+                    <circle cx="215" cy="165" r="4" fill="#f1c40f"/>
+                    <text x="210" y="158" fill="#fff" font-size="12" font-weight="bold">Է</text>
+                </svg>`
+            }
+        };
+
+        const quizData = [
+            // Էջ 29
+            { id: 1, type: "choice", question: "Ո՞ր բաղադրիչն է հասարակական.", options: ["կենդանի", "գյուղ", "բույս", "լիճ"], correct: 1 },
+            { id: 2, type: "choice", question: "Ո՞ր պնդումն է սխալ։", options: ["Կենսոլորտը կենդանի օրգանիզմների տարածման շերտն է։", "Աշխարհագրական թաղանթը մթնոլորտի ստորին շերտի, քարոլորտի վերին շերտի, ջրոլորտի, կենսոլորտի և մարդոլորտի փոխկապակցված ամբողջությունն է։", "Ամբողջականությունը կամ միասնականությունը աշխարհագրական թաղանթի այն հատկանիշն է, երբ մի բաղադրիչի փոփոխության արդյունքում տարածքում փոխվում են նաև այլ բաղադրիչներ։", "Ջրոլորտը երկրագնդի վերին կարծր շերտն է։"], correct: 3 },
+            { id: 3, type: "choice", question: "Նշված դարաշրջաններից որի՞ ժամանակ են առաջացել կյանքի առաջին ձևերը օվկիանոսում.", options: ["Արխեյ", "Պալեոզոյ", "Մեզոզոյ", "Կայնոզոյ"], correct: 0 },
+            { id: 4, type: "choice", question: "Նշվածներից ո՞ր ծովն է ամենաաղին.", options: ["Սպիտակ", "Կարմիր", "Դեղին", "Սև"], correct: 1 },
+            { id: 5, type: "choice", question: "Նշված երկրներից ո՞րն ունի ելք դեպի ծով.", options: ["Շվեյցարիա", "Ավստրիա", "Շվեդիա", "Չեխիա"], correct: 2 },
+            
+            // Էջ 30-31
+            { id: 6, type: "choice", question: "Նշված երկրներից ո՞րն է գերքաղաքային.", options: ["Գերմանիա", "Ճապոնիա", "Իսլանդիա", "Իտալիա"], correct: 3 },
+            { id: 7, type: "choice", question: "Նշվածներից ո՞ր երկրն է առաջատար աշխարհում ալմաստի պաշարներով.", options: ["ՀԱՀ", "Կանադա", "ԱՄՆ", "Ռուսաստան"], correct: 0 },
+            { id: 8, type: "choice", question: "Նշվածներից ո՞ր տարածաշրջանն է առաջատար ծովափնյա նավթաքիմիական արդյունաբերությամբ.", options: ["Հարավային Եվրոպա", "Արևելյան Եվրոպա", "Հյուսիսային Եվրոպա", "Արևմտյան Եվրոպա"], correct: 0 },
+            { id: 9, type: "choice", question: "Նշվածներից ո՞ր երկիրն է առաջատար Արևմտյան Եվրոպայում ալյումինի և ուրանի արտադրությամբ.", options: ["Ֆրանսիա", "Գերմանիա", "Շվեյցարիա", "Ավստրիա"], correct: 0 },
+            { id: 10, type: "choice", question: "Նշվածներից ո՞ր երկրին է պատկանում զարգացած մեքենաշինությունը և թեթև արդյունաբերությունը.", options: ["Ֆրանսիա", "Գերմանիա", "Շվեյցարիա", "Ավստրիա"], correct: 0 },
+            { id: 11, type: "choice", question: "Նշվածներից ո՞ր երկրին է պատկանում Բաքվի նավթագազատարը.", options: ["Ուկրաինա", "Հունգարիա", "Ռումինիա", "Բուլղարիա"], correct: 3 },
+            { id: 12, type: "choice", map: "map1", question: "Քարտեզ 1-ում Բ տառով ո՞ր լեռնաշղթան է նշված.", options: ["Ներքին Տավրոս", "Մեծ Կովկաս", "Հայկական Տավրոս", "Փոքր Կովկաս"], correct: 2 },
+            { id: 13, type: "choice", map: "map1", question: "Քարտեզ 1-ում Դ տառով ո՞ր պետությունն է նշված.", options: ["Իրաք", "Սիրիա", "Իրան", "Թուրքիա"], correct: 0 },
+            
+            // Էջ 32-33
+            { id: 14, type: "choice", map: "map2", question: "Քարտեզ 2-ում Գ տառով ո՞ր լիճն է նշված.", options: ["Վանա լիճ", "Սևանա լիճ", "Ուրմիա լիճ", "Արփի լիճ"], correct:0 },
+            { id: 15, type: "choice", map: "map2", question: "Քարտեզ 2-ում Ը տառով ո՞ր մարզն է նշված.", options: ["Արմավիրի", "Արարատի", "Արագածոտնի", "Գեղարքունիքի"], correct: 0 },
+            { id: 16, type: "choice", map: "map2", question: "Քարտեզ 2-ում Բ տառով ո՞ր գետն է նշված.", options: ["Տավուշ", "Վարարակնջուր", "Ազատան", "Գավառագետ"], correct: 0 },
+            { id: 17, type: "choice", map: "map2", question: "Քարտեզ 2-ում Է տառով ո՞ր մարզկենտրոնն է նշված.", options: ["Վանաձոր", "Աշտարակ", "Եղեգնաձոր", "Արտաշատ"], correct: 0 },
+            { id: 18, type: "choice", question: "Նշված լեռնագագաթներից ո՞րն է ամենաբարձրը ՀՀ-ում.", options: ["Մասիս", "Արագած", "Ջիլո", "Աբուլ"], correct: 1 },
+            { id: 19, type: "choice", question: "Նշվածներից ո՞ր բնակավայրում է դիտվել ՀՀ ամենաբարձր ջերմաստիճանը.", options: ["Պաղակն", "Վեդի", "Օձուն", "Մեղրի"], correct: 3 },
+            { id: 20, type: "choice", question: "Նշվածներից ո՞ր գետի ավազանում է գտնվում Թռչկանի ջրվեժը.", options: ["Արփա", "Որոտան", "Մեղրիգետ", "Փամբակ"], correct: 3 },
+            { id: 21, type: "choice", question: "Նշված ջրամբարներից ո՞րն է ամենամեծը ջրի ծավալով.", options: ["Սպանդարյանի", "Ախուրյանի", "Կեչուտի", "Ազատի"], correct: 1 },
+            { id: 22, type: "choice", question: "Նշվածներից ո՞ր հողերն են ամենատարածվածը ՀՀ-ում.", options: ["կիսաանապատային գորշ", "լեռնամարգագետնային", "լեռնաանտառային գորշ", "լեռնային սևահողեր"], correct: 3 },
+            
+            // Էջ 34-35
+            { id: 23, type: "input", question: "ՀՀ ո՞ր մարզում են գտնվում Մոզրովի և Մագելանի կարստային քարանձավները:", correctAnswer: "Վայոց Ձոր" },
+            { id: 24, type: "input", question: "ՀՀ-ում բնակչության տեղաբաշխման վերընթաց գոտիները քանի՞սն են:", correctAnswer: "5" },
+            { id: 25, type: "input", question: "ՀՀ էլեկտրաէներգետիկայի կառուցվածքում ո՞ր էլեկտրակայաններն են զբաղեցնում ամենամեծ բաժինը:", correctAnswer: "ՋԷԿ" },
+            { id: 26, type: "input", question: "ՀՀ ո՞ր բնակավայրում է կառուցվել բյուրեղապակյա իրերի արտադրության խոշոր գործարանը:", correctAnswer: "Բյուրեղավան" },
+            { id: 27, type: "input", question: "Հողաբարելավման այս տեսակի շնորհիվ գյուղատնտեսական նպատակով օգտագործելու համար աղուտները և աղակալած հողերը «լվանում» են քիմիական նյութերով: Ո՞ր տեսակի մասին է խոսքը:", correctAnswer: "Քիմիական մելիորացիա" },
+            { id: 28, type: "input", question: "ՀՀ այս մարզը միակն է, որ չունի արտաքին սահմաններ: Հարուստ է հանքային աղբյուրներով, ինչպես նաև նեֆելինային սիենիտների, երկաթի, ոսկու, մարմարի, պեռլիտի պաշարներով: Գրե՛լ մարզի անվանումը:", correctAnswer: "Կոտայք" },
+            { id: 29, type: "input", question: "Քարտեզի մասշտաբը 1:2 000 000 է: Որքա՞ն մակերես կզբաղեցնի Հայկական հրաբխային բարձրավանդակն այդ քարտեզում (Հայկական հրաբխային բարձրավանդակի մակերեսն ընդունել 100 000 կմ²):", correctAnswer: "250" },
+            { id: 30, type: "input", question: "Օդի բացարձակ խոնավությունը 12 գ/մ³ է: Օդը լիարժեք հագեցնելու համար անհրաժեշտ է ևս 18 գ ջրային գոլորշի: Որոշե՛լ օդի հարաբերական խոնավությունը (%-ով):", correctAnswer: "40" },
+            { id: 31, type: "input", question: "Երկրի բնակչության թիվը 12 մլն մարդ է, բնակչության միջին խտությունը՝ 150 մարդ/կմ²: Որքա՞ն է երկրի տարածքի մակերեսը (կմ²):", correctAnswer: "80000" },
+            { id: 32, type: "input", question: "Մարզի բնակչության թիվը 90 000 մարդ է, բնակչության բնական աճը՝ 2%: Որքա՞ն կլինի երկրի բնակչության թիվը մեկ տարի անց, եթե հայտնի է, որ տարվա ընթացքում բնակչության մեխանիկական աճը կազմել է 800 մարդ:", correctAnswer: "92600" },
+            { id: 33, type: "input", question: "Որքա՞ն էլեկտրաէներգիա կարելի է ստանալ 14 տ տորֆի այրումից (ջերմային գործակիցը՝ 0,5):", correctAnswer: "14000" },
+            { id: 34, type: "input", question: "Հարավային Ասիայում ո՞ր համաշխարհային կրոնն է պատմական մեծ դեր կատարել: Այդ կրոնի հիմնադիրը Հնդկաստանում տաճարաշատ Սիդհարթա Գաուտաման էր:", correctAnswer: "Բուդդայականություն" },
+            { id: 35, type: "input", question: "Վերլուծել Մալակկայի նեղուցի ռազմավարական աշխարհագրական դիրքի ազդեցությունը հարակից երկրների տնտեսական զարգացման վրա:", correctAnswer: "տրանզիտ" }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-body');
+            container.innerHTML = '';
+            
+            quizData.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = `question-card ${index === 0 ? 'active' : ''}`;
+                card.id = `qcard-${index}`;
+
+                let htmlContent = `
+                    <div class="question-number">Հարց ${index + 1} / ${quizData.length}</div>
+                    <div class="question-text">${q.question}</div>
+                `;
+
+                if (q.map) {
+                    htmlContent += `
+                        <button class="map-btn" onclick="openMap('${q.map}')">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zM7.05 11.2h1.9v.9h-1.9v-.9zm.25-1.93c.03-.6.18-1.07.56-1.55.33-.42.82-.87 1.43-1.42.36-.33.6-.66.72-.98.13-.33.19-.71.19-1.12 0-.68-.24-1.22-.72-1.63-.48-.41-1.17-.61-2.07-.61-.91 0-1.58.21-2.01.62-.43.41-.67.98-.73 1.71h1.59c.04-.33.15-.6.31-.79.17-.2.43-.3.79-.3.36 0 .62.09.77.27.15.18.23.44.23.77 0 .28-.07.53-.22.75-.15.22-.44.53-.87.93-.65.61-1.06 1.17-1.24 1.67-.14.38-.22.9-.23 1.57h1.65z"/></svg>
+                            Տեսնել Կից Քարտեզը
+                        </button>
+                    `;
+                }
+
+                if (q.type === "choice") {
+                    htmlContent += `<div class="options-container">`;
+                    q.options.forEach((opt, oIdx) => {
+                        htmlContent += `
+                            <button class="option-btn" onclick="selectOption(${index}, ${oIdx}, this)">
+                                ${opt}
+                            </button>
+                        `;
+                    });
+                    htmlContent += `</div>`;
+                } else if (q.type === "input") {
+                    htmlContent += `
+                        <div class="input-container">
+                            <input type="text" class="text-input" id="input-${index}" placeholder="Գրեք ձեր պատասխանը այստեղ...">
+                            <button class="submit-text-btn" onclick="submitTextInput(${index})">Հաստատել պատասխանը</button>
+                        </div>
+                    `;
+                }
+
+                htmlContent += `<div class="feedback-box" id="feedback-${index}"></div>`;
+                card.innerHTML = htmlContent;
+                container.appendChild(card);
+            });
+            updateProgressBar();
+        }
+
+        function selectOption(qIdx, selectedIdx, btnElement) {
+            const q = quizData[qIdx];
+            const card = document.getElementById(`qcard-${qIdx}`);
+            const buttons = card.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            document.getElementById('skipBtn').style.display = 'none';
+
+            if (selectedIdx === q.correct) {
+                btnElement.classList.add('correct');
+                score++;
+            } else {
+                btnElement.classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+            }
+
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function submitTextInput(qIdx) {
+            const q = quizData[qIdx];
+            const inputEl = document.getElementById(`input-${qIdx}`);
+            const feedbackEl = document.getElementById(`feedback-${qIdx}`);
+            const userAns = inputEl.value.trim().toLowerCase();
+            const correctAns = q.correctAnswer.toLowerCase();
+
+            inputEl.disabled = true;
+            document.getElementById('skipBtn').style.display = 'none';
+            const submitBtn = inputEl.nextElementSibling;
+            if(submitBtn) submitBtn.disabled = true;
+
+            if (userAns === correctAns || userAns.includes(correctAns)) {
+                feedbackEl.innerText = `Ճիշտ է! Պատասխան՝ ${q.correctAnswer}`;
+                feedbackEl.className = "feedback-box correct";
+                score++;
+            } else {
+                feedbackEl.innerText = `Սխալ է: Ճիշտ պատասխանն է՝ ${q.correctAnswer}`;
+                feedbackEl.className = "feedback-box wrong";
+            }
+
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function skipQuestion() {
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            const currentCard = document.getElementById(`qcard-${currentQuestionIdx}`);
+            currentCard.classList.remove('active');
+
+            currentQuestionIdx++;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('skipBtn').style.display = 'block';
+
+            if (currentQuestionIdx < quizData.length) {
+                const nextCard = document.getElementById(`qcard-${currentQuestionIdx}`);
+                nextCard.classList.add('active');
+                updateProgressBar();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgressBar() {
+            const percent = ((currentQuestionIdx) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        function showResults() {
+            document.getElementById('progressBar').style.width = `100%`;
+            document.getElementById('quiz-body').style.display = 'none';
+            document.getElementById('controlsCont').style.display = 'none';
+            document.getElementById('progCont').style.display = 'none';
+            document.getElementById('mainTitle').style.display = 'none';
+            document.getElementById('mainSubtitle').style.display = 'none';
+            
+            const resultsScreen = document.getElementById('resultsScreen');
+            resultsScreen.style.display = 'block';
+            
+            document.getElementById('finalScore').innerText = score;
+            
+            const feedbackText = document.getElementById('performanceFeedback');
+            if(score === quizData.length) feedbackText.innerText = "Բացարձակ գերազանց արդյունք:";
+            else if (score >= 26) feedbackText.innerText = "Շատ լավ արդյունք:";
+            else if (score >= 15) feedbackText.innerText = "Բավարար արդյունք:";
+            else feedbackText.innerText = "Ցածր արդյունք:";
+        }
+
+        function restartQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            document.getElementById('quiz-body').style.display = 'block';
+            document.getElementById('controlsCont').style.display = 'flex';
+            document.getElementById('progCont').style.display = 'block';
+            document.getElementById('mainTitle').style.display = 'block';
+            document.getElementById('mainSubtitle').style.display = 'block';
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('skipBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            initQuiz();
+        }
+
+        function openMap(mapKey) {
+            const map = mapsData[mapKey];
+            document.getElementById('modalTitle').innerText = map.title;
+            document.getElementById('mapSvgContainer').innerHTML = map.svg;
+            document.getElementById('mapModal').style.display = 'flex';
+        }
+
+        function closeMap() { document.getElementById('mapModal').style.display = 'none'; }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
+
+```
